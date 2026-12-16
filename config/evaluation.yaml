@@ -4,24 +4,34 @@ systems:
     financial_kg: false
     skill_kg: false
     calculation: llm
+    router: llm
 
   - id: llm_financial_kg
     label: LLM + Financial KG
     financial_kg: true
     skill_kg: false
     calculation: llm
+    router: llm
+
+  - id: financial_kg_python
+    label: Financial KG + Python
+    financial_kg: true
+    skill_kg: false
+    calculation: python
+    router: rule
 
   - id: llm_skill_financial_kg
-    label: LLM + Skill KG + Financial KG
+    label: FinSKILL-KG Full
     financial_kg: true
     skill_kg: true
     calculation: python
+    router: trained
 
 metrics:
   - numeric_accuracy
   - evidence_f1
   - skill_accuracy
-  - unsupported_rate
+  - unsupported_value_source_rate
   - latency_ms
 
 numeric_tolerance:
