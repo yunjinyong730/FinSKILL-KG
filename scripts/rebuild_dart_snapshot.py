@@ -15,7 +15,13 @@ import yaml
 from bs4 import BeautifulSoup
 
 
-DOWNLOAD_PAGE = "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+DOWNLOAD_PAGES = [
+    "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/list.do",
+    "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+    "https://dart.fss.or.kr/dsext002/main.do",
+    "http://dart.fss.or.kr/dsext002/main.do",
+]
+DOWNLOAD_PAGE = DOWNLOAD_PAGES[0]
 TARGET_YEARS = {2023, 2024, 2025}
 
 METRIC_ALIASES = {
@@ -64,80 +70,127 @@ def download_urls() -> dict[tuple[int, str], str]:
             )
         }
     )
-    response = session.get(DOWNLOAD_PAGE, timeout=30)
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "html.parser")
 
-    urls: dict[tuple[int, str], str] = {}
     debug = []
-
-    for row in soup.find_all("tr"):
-        cells = row.find_all("td")
-        if len(cells) < 5:
+    errors = []
+    for page in DOWNLOAD_PAGES:
+        try:
+            response = session.get(page, timeout=(8, 20), allow_redirects=True)
+            response.raise_for_status()
+        except Exception as exc:
+            errors.append({"page": page, "error": repr(exc)})
             continue
 
-        year_match = re.search(r"20\d{2}", cells[0].get_text(" ", strip=True))
-        if not year_match:
-            continue
-        year = int(year_match.group())
-        report = cells[2].get_text(" ", strip=True)
-        if year not in TARGET_YEARS or "사업보고서" not in report:
-            continue
+        soup = BeautifulSoup(response.text, "html.parser")
+        urls: dict[tuple[int, str], str] = {}
 
-        for kind, index in (("BS", 3), ("IS", 4)):
-            anchor = cells[index].find("a")
-            if anchor is None:
+        for row in soup.find_all("tr"):
+            cells = row.find_all("td")
+            if len(cells) < 5:
                 continue
-            onclick = anchor.get("onclick", "")
-            href = anchor.get("href", "")
-            quoted = re.findall(r"['\"]([^'\"]+)['\"]", onclick)
-            candidates = [href, *quoted]
-            url = next(
-                (
-                    item
-                    for item in candidates
-                    if item
-                    and (
-                        item.startswith("http://")
-                        or item.startswith("https://")
-                        or ".zip" in item.lower()
-                    )
-                ),
-                "",
-            )
-            if url and not url.startswith(("http://", "https://")):
-                url = urljoin(DOWNLOAD_PAGE, url)
-            if url:
-                urls[(year, kind)] = url
+
+            row_text = row.get_text(" ", strip=True)
+            year_match = re.search(r"20\\d{2}", row_text)
+            if not year_match:
+                continue
+            year = int(year_match.group())
+            if year not in TARGET_YEARS or "사업보고서" not in row_text:
+                continue
+
+            # Both the current OpenDART page and the legacy DART page place
+            # BS/IS download anchors in the first two financial-statement cells.
+            anchors = row.find_all("a")
+            anchor_debug = []
+            for anchor in anchors:
+                href = anchor.get("href", "")
+                onclick = anchor.get("onclick", "")
+                quoted = re.findall(r"['\\\"]([^'\\\"]+)['\\\"]", onclick)
+                anchor_debug.append(
+                    {
+                        "text": anchor.get_text(" ", strip=True),
+                        "href": href,
+                        "onclick": onclick,
+                        "quoted": quoted,
+                    }
+                )
+
+            # Prefer known table positions (year, generated date, report, BS, IS).
+            for kind, index in (("BS", 3), ("IS", 4)):
+                if index >= len(cells):
+                    continue
+                anchor = cells[index].find("a")
+                if anchor is None:
+                    continue
+                onclick = anchor.get("onclick", "")
+                href = anchor.get("href", "")
+                quoted = re.findall(r"['\\\"]([^'\\\"]+)['\\\"]", onclick)
+                candidates = [href, *quoted]
+                url = next(
+                    (
+                        item
+                        for item in candidates
+                        if item
+                        and (
+                            item.startswith("http://")
+                            or item.startswith("https://")
+                            or ".zip" in item.lower()
+                        )
+                    ),
+                    "",
+                )
+                if url and not url.startswith(("http://", "https://")):
+                    url = urljoin(response.url, url)
+                if url:
+                    urls[(year, kind)] = url
 
             debug.append(
                 {
+                    "page": page,
+                    "resolved_page": response.url,
                     "year": year,
-                    "report": report,
-                    "kind": kind,
-                    "href": href,
-                    "onclick": onclick,
-                    "quoted": quoted,
-                    "selected_url": url,
+                    "row_text": row_text,
+                    "anchors": anchor_debug,
+                    "parsed": {
+                        f"{year}-BS": urls.get((year, "BS")),
+                        f"{year}-IS": urls.get((year, "IS")),
+                    },
                 }
             )
 
+        missing = [
+            f"{year}-{kind}"
+            for year in sorted(TARGET_YEARS)
+            for kind in ("BS", "IS")
+            if (year, kind) not in urls
+        ]
+        if not missing:
+            Path("outputs").mkdir(exist_ok=True)
+            Path("outputs/opendart_bulk_debug.json").write_text(
+                json.dumps(
+                    {"selected_page": page, "errors": errors, "rows": debug},
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            global DOWNLOAD_PAGE
+            DOWNLOAD_PAGE = response.url
+            return urls
+
+        errors.append(
+            {
+                "page": page,
+                "resolved_page": response.url,
+                "error": f"download URL parse incomplete: {missing}",
+            }
+        )
+
     Path("outputs").mkdir(exist_ok=True)
     Path("outputs/opendart_bulk_debug.json").write_text(
-        json.dumps(debug, ensure_ascii=False, indent=2),
+        json.dumps({"errors": errors, "rows": debug}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-
-    missing = [
-        f"{year}-{kind}"
-        for year in sorted(TARGET_YEARS)
-        for kind in ("BS", "IS")
-        if (year, kind) not in urls
-    ]
-    if missing:
-        print(json.dumps(debug, ensure_ascii=False, indent=2))
-        raise RuntimeError(f"OpenDART bulk download URL parse failed: {missing}")
-    return urls
+    raise RuntimeError(f"OpenDART/DART bulk page unavailable or unparseable: {errors}")
 
 
 def decode_member_name(info: zipfile.ZipInfo) -> str:
