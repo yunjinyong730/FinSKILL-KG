@@ -53,6 +53,9 @@ METRICS = [
     "부채",
     "자본",
     "매출성장률",
+    "총자산이익률",
+    "자기자본이익률",
+    "자산 대비 순이익 비율",
 ]
 
 TRAIN_WRAPPERS = [
@@ -98,6 +101,8 @@ TRAIN_TEMPLATES = {
         "{year}년 {company} {metric} 확인해줘",
         "{company} 기준 {metric} 값 알려줘",
         "{company} {metric} 수치가 어떻게 돼",
+        "{company} {metric} 숫자만 보고 싶어",
+        "{company} {metric} 값 확인",
     ],
     "financial_trend_analysis": [
         "{company} {start}~{end}년 {metric} 추세 알려줘",
@@ -106,6 +111,10 @@ TRAIN_TEMPLATES = {
         "{company} {start}년부터 {end}년까지 {metric} 흐름 정리해줘",
         "{company} {metric} 증가 추세인지 봐줘",
         "{company} 최근 3년 {metric} 변화를 알려줘",
+        "{company} {metric}이 어느 방향으로 움직이는지 알려줘",
+        "{company} {metric}이 계속 낮아지는 흐름인지 확인해줘",
+        "{company} {metric} 상승세인지 하락세인지 봐줘",
+        "{company} {year}년 이후 {metric} 흐름이 어떻게 됐어",
     ],
     "financial_risk_analysis": [
         "{company} 재무 위험 분석해줘",
@@ -121,6 +130,8 @@ TRAIN_TEMPLATES = {
         "{company} 재무 건전성에 문제 없는지 확인해줘",
         "{company} 최근 실적 기준으로 위험 신호 확인해줘",
         "{year}년 {company} 부채와 수익성 기준 위험 수준 알려줘",
+        "{company} 최근 재무가 나빠지는 위험 신호가 있는지 봐줘",
+        "{company} 재무상태가 악화되는 건 아닌지 점검해줘",
     ],
     "company_comparison": [
         "{company}와 {company2} {metric} 비교해줘",
