@@ -55,7 +55,7 @@ jobs:
         run: >
           python scripts/run_evaluation.py
           --data data/dart_financials.csv
-          --systems financial_kg_python llm_skill_financial_kg
+          --systems financial_kg_python financial_kg_python_trained llm_skill_financial_kg
           --router-model edubridge/artifacts/skill_router.joblib
           --require-trained-router
           --output outputs/final_deterministic
@@ -65,7 +65,7 @@ jobs:
         run: >
           python scripts/run_evaluation.py
           --data data/dart_financials.csv
-          --systems llm_only llm_financial_kg financial_kg_python llm_skill_financial_kg
+          --systems llm_only llm_financial_kg financial_kg_python financial_kg_python_trained llm_skill_financial_kg
           --router-model edubridge/artifacts/skill_router.joblib
           --require-trained-router
           --output outputs/final_full
