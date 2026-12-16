@@ -73,6 +73,7 @@ def route_query(
     graph: DualKnowledgeGraph,
     registry: SkillRegistry,
     target_skill: str | None = None,
+    include_plan: bool = True,
 ) -> QueryRoute:
     text = query.lower()
     companies = _find_companies(query, graph)
@@ -109,5 +110,5 @@ def route_query(
         companies=companies,
         metric=metric,
         years=years,
-        plan=tuple(registry.plan(skill)),
+        plan=tuple(registry.plan(skill)) if include_plan else tuple(),
     )
