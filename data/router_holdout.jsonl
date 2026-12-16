@@ -1,0 +1,50 @@
+{"id":"hold-metric-001","question":"삼성전자 2025년 부채비율 값 확인","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-002","question":"SK하이닉스 자기자본이익률 몇 퍼센트인지 알려줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-003","question":"현대자동차 2024년 매출액 숫자가 궁금해","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-004","question":"기아 총자산이익률 수치만 보여줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-005","question":"현대모비스 영업이익 얼마인지 확인해줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-006","question":"NAVER 영업이익률 한 값으로 알려줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-007","question":"카카오 2025년 자본 규모가 얼마야","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-008","question":"LG전자 매출성장률 계산값을 보고 싶어","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-009","question":"삼성SDI 당기순이익 숫자 알려줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-metric-010","question":"KT 자산 대비 순이익 비율 계산해줘","target_skill":"financial_metric_calculation"}
+{"id":"hold-trend-001","question":"삼성전자 매출이 2023년부터 2025년 사이 커졌는지 줄었는지 봐줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-002","question":"SK하이닉스 영업이익률이 해마다 개선됐는지 확인해줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-003","question":"현대자동차 ROE가 최근 3년 동안 어떤 흐름이었어","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-004","question":"기아 부채비율이 시간 지나면서 어떻게 달라졌는지 알려줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-005","question":"NAVER 매출 추이를 연도별로 보고 싶어","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-006","question":"카카오 영업이익률이 전보다 좋아지는 중인지 봐줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-007","question":"LG전자 ROA가 3년 사이 위로 갔는지 아래로 갔는지 알려줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-008","question":"LG에너지솔루션 매출성장률 흐름을 시계열로 정리해줘","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-009","question":"POSCO홀딩스 부채비율이 최근 계속 오르는지 확인","target_skill":"financial_trend_analysis"}
+{"id":"hold-trend-010","question":"SK텔레콤 수익성 지표가 연도별로 어떻게 달라졌어","target_skill":"financial_trend_analysis"}
+{"id":"hold-risk-001","question":"삼성전자 재무 체력이 괜찮은지 점검해줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-002","question":"SK하이닉스 재무 안전성에 경고 신호가 있는지 봐줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-003","question":"현대자동차 부채와 이익 수준을 보면 재무적으로 부담이 큰 편이야","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-004","question":"기아 재무 건전성에 이상 징후가 있는지 알려줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-005","question":"NAVER 재무 리스크를 부채와 수익성 기준으로 점검해줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-006","question":"카카오 최근 재무 상태가 불안한 편인지 봐줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-007","question":"LG전자 재무 구조에 위험 신호가 있는지 확인해줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-008","question":"삼성SDI 재무 건전도 체크해줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-009","question":"셀트리온 부채와 영업수익성을 보면 안정적인 편인지 알려줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-risk-010","question":"KT 재무 위험 수준이 높은지 낮은지 봐줘","target_skill":"financial_risk_analysis"}
+{"id":"hold-compare-001","question":"삼성전자와 SK하이닉스 중 ROE가 더 높은 회사가 어디야","target_skill":"company_comparison"}
+{"id":"hold-compare-002","question":"현대자동차 기아 영업이익률을 같은 해 기준으로 나란히 보여줘","target_skill":"company_comparison"}
+{"id":"hold-compare-003","question":"NAVER하고 카카오 부채비율 차이를 보여줘","target_skill":"company_comparison"}
+{"id":"hold-compare-004","question":"LG전자와 삼성전자 매출성장률 어느 쪽이 더 높은지 비교해줘","target_skill":"company_comparison"}
+{"id":"hold-compare-005","question":"LG에너지솔루션이랑 삼성SDI ROA를 같은 기준으로 봐줘","target_skill":"company_comparison"}
+{"id":"hold-compare-006","question":"POSCO홀딩스와 삼성SDI 중 ROE가 더 나은 쪽 알려줘","target_skill":"company_comparison"}
+{"id":"hold-compare-007","question":"셀트리온 삼성바이오로직스 수익성 차이가 얼마나 나는지 봐줘","target_skill":"company_comparison"}
+{"id":"hold-compare-008","question":"SK텔레콤과 KT 부채비율을 한 표처럼 비교해줘","target_skill":"company_comparison"}
+{"id":"hold-compare-009","question":"현대모비스 대비 현대자동차 ROA 수준이 어떤지 알려줘","target_skill":"company_comparison"}
+{"id":"hold-compare-010","question":"삼성전자와 LG전자 중 영업이익률 기준 어느 회사가 앞서","target_skill":"company_comparison"}
+{"id":"hold-summary-001","question":"삼성전자 재무 현황을 한눈에 브리핑해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-002","question":"SK하이닉스 최근 실적과 재무비율 전체 그림을 보여줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-003","question":"현대자동차 재무 상태 전반을 짧게 정리해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-004","question":"기아 실적부터 부채 수준까지 한 번에 훑어줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-005","question":"현대모비스 최근 재무정보를 핵심만 묶어서 설명해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-006","question":"NAVER 재무 상황을 종합 브리핑해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-007","question":"카카오 매출과 수익성, 재무구조를 한 번에 정리해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-008","question":"LG전자 최근 재무를 전체 그림으로 보여줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-009","question":"삼성바이오로직스 실적과 주요 비율을 묶어서 설명해줘","target_skill":"financial_summary_generation"}
+{"id":"hold-summary-010","question":"SK텔레콤 재무 현황 핵심만 한 번에 정리해줘","target_skill":"financial_summary_generation"}
