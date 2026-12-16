@@ -26,11 +26,13 @@ from .skills import SkillRegistry
 SYSTEM_LLM_ONLY = "llm_only"
 SYSTEM_FINANCIAL_KG = "llm_financial_kg"
 SYSTEM_FINANCIAL_KG_PYTHON = "financial_kg_python"
+SYSTEM_TRAINED_NO_SKILL = "financial_kg_python_trained"
 SYSTEM_FULL = "llm_skill_financial_kg"
 SYSTEMS = (
     SYSTEM_LLM_ONLY,
     SYSTEM_FINANCIAL_KG,
     SYSTEM_FINANCIAL_KG_PYTHON,
+    SYSTEM_TRAINED_NO_SKILL,
     SYSTEM_FULL,
 )
 
@@ -392,6 +394,12 @@ class EvaluationRunner:
             registry,
             use_skill_plan=False,
         )
+        self.trained_no_skill_engine = FinSkillEngine(
+            graph,
+            registry,
+            skill_predictor=skill_predictor,
+            use_skill_plan=False,
+        )
         self.full_engine = FinSkillEngine(
             graph,
             registry,
@@ -412,6 +420,13 @@ class EvaluationRunner:
                     self.full_engine,
                     self.registry,
                     self.llm_client,
+                )
+                router_mode = self.full_router_mode
+            elif system == SYSTEM_TRAINED_NO_SKILL:
+                prediction = _engine_prediction(
+                    task,
+                    self.trained_no_skill_engine,
+                    self.registry,
                 )
                 router_mode = self.full_router_mode
             elif system == SYSTEM_FINANCIAL_KG_PYTHON:
@@ -456,6 +471,12 @@ class EvaluationRunner:
 
         latency_ms = (time.perf_counter() - started) * 1000
         scores = score_prediction(task, expected, prediction)
+        expected_plan = list(self.registry.plan(task.target_skill))
+        plan_accuracy = (
+            1.0
+            if prediction.get("skill_plan") == expected_plan
+            else 0.0
+        )
         return {
             "task_id": task.task_id,
             "task_type": task.task_type,
@@ -468,6 +489,7 @@ class EvaluationRunner:
             "expected": expected,
             "prediction": prediction,
             **scores,
+            "plan_accuracy": plan_accuracy,
             "latency_ms": latency_ms,
             "error": error,
         }
@@ -493,6 +515,7 @@ def _result_frame(results: list[dict]) -> pd.DataFrame:
                 "numeric_accuracy": item["numeric_accuracy"],
                 "evidence_f1": item["evidence_f1"],
                 "skill_accuracy": item["skill_accuracy"],
+                "plan_accuracy": item["plan_accuracy"],
                 "unsupported_value_source_rate": item[
                     "unsupported_value_source_rate"
                 ],
@@ -516,6 +539,7 @@ def summarize_results(results: list[dict]) -> pd.DataFrame:
             numeric_accuracy=("numeric_accuracy", "mean"),
             evidence_f1=("evidence_f1", "mean"),
             skill_accuracy=("skill_accuracy", "mean"),
+            plan_accuracy=("plan_accuracy", "mean"),
             unsupported_value_source_rate=(
                 "unsupported_value_source_rate",
                 "mean",
