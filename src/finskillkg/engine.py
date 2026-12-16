@@ -23,10 +23,12 @@ class FinSkillEngine:
         graph: DualKnowledgeGraph,
         registry: SkillRegistry,
         skill_predictor: Callable[[str], str] | None = None,
+        use_skill_plan: bool = True,
     ):
         self.graph = graph
         self.registry = registry
         self.skill_predictor = skill_predictor
+        self.use_skill_plan = use_skill_plan
 
     def answer(self, query: str) -> dict:
         target_skill = (
@@ -39,6 +41,7 @@ class FinSkillEngine:
             self.graph,
             self.registry,
             target_skill=target_skill,
+            include_plan=self.use_skill_plan,
         )
         if not route.companies:
             return self._result(

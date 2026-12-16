@@ -1,0 +1,10 @@
+{"id":"sample-metric-001","question":"샘플전자 2024년 부채비율 알려줘","companies":["샘플전자"],"task_type":"metric","metric":"debt_ratio","target_skill":"financial_metric_calculation"}
+{"id":"sample-metric-002","question":"샘플메모리 2025년 ROE 계산해줘","companies":["샘플메모리"],"task_type":"metric","metric":"roe","target_skill":"financial_metric_calculation"}
+{"id":"sample-trend-001","question":"샘플전자 2023~2025년 매출 추세 알려줘","companies":["샘플전자"],"task_type":"trend","metric":"revenue","target_skill":"financial_trend_analysis"}
+{"id":"sample-trend-002","question":"샘플메모리 영업이익률이 최근 어떻게 변했어","companies":["샘플메모리"],"task_type":"trend","metric":"operating_margin","target_skill":"financial_trend_analysis"}
+{"id":"sample-compare-001","question":"샘플전자와 샘플메모리 부채비율 비교해줘","companies":["샘플전자","샘플메모리"],"task_type":"comparison","metric":"debt_ratio","target_skill":"company_comparison"}
+{"id":"sample-compare-002","question":"샘플전자와 샘플메모리 영업이익률 차이 알려줘","companies":["샘플전자","샘플메모리"],"task_type":"comparison","metric":"operating_margin","target_skill":"company_comparison"}
+{"id":"sample-risk-001","question":"샘플전자 최근 재무 위험 신호가 있는지 봐줘","companies":["샘플전자"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"sample-risk-002","question":"샘플메모리 재무 건전성 점검해줘","companies":["샘플메모리"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"sample-summary-001","question":"샘플전자 최근 재무상태 전체적으로 정리해줘","companies":["샘플전자"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"sample-summary-002","question":"샘플메모리 실적과 주요 재무비율을 한 번에 요약해줘","companies":["샘플메모리"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}

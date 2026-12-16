@@ -4,6 +4,7 @@ import json
 import math
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,15 +13,28 @@ import pandas as pd
 from .engine import FinSkillEngine
 from .graph import DualKnowledgeGraph
 from .llm import LLMClient
-from .metrics import RATIO_LABELS, calculate_ratios
+from .metrics import (
+    RATIO_LABELS,
+    assess_financial_risk,
+    calculate_ratios,
+    trend_direction,
+)
 from .normalize import METRIC_LABELS
 from .skills import SkillRegistry
 
 
 SYSTEM_LLM_ONLY = "llm_only"
 SYSTEM_FINANCIAL_KG = "llm_financial_kg"
+SYSTEM_FINANCIAL_KG_PYTHON = "financial_kg_python"
+SYSTEM_TRAINED_NO_SKILL = "financial_kg_python_trained"
 SYSTEM_FULL = "llm_skill_financial_kg"
-SYSTEMS = (SYSTEM_LLM_ONLY, SYSTEM_FINANCIAL_KG, SYSTEM_FULL)
+SYSTEMS = (
+    SYSTEM_LLM_ONLY,
+    SYSTEM_FINANCIAL_KG,
+    SYSTEM_FINANCIAL_KG_PYTHON,
+    SYSTEM_TRAINED_NO_SKILL,
+    SYSTEM_FULL,
+)
 
 
 @dataclass(frozen=True)
@@ -89,6 +103,18 @@ def _requested_years(question: str) -> list[int]:
     return [int(value) for value in re.findall(r"(20\d{2})", question)]
 
 
+def _analysis_years(frame: pd.DataFrame, question: str) -> list[int]:
+    years = sorted(int(year) for year in frame["year"].unique())
+    requested = _requested_years(question)
+    if len(requested) >= 2:
+        start, end = requested[0], requested[-1]
+        return [year for year in years if start <= year <= end]
+    if requested:
+        target = requested[-1]
+        return [year for year in years if year <= target]
+    return years
+
+
 def resolve_expected(task: EvaluationTask, graph: DualKnowledgeGraph) -> dict:
     if task.task_type == "metric":
         company = task.companies[0]
@@ -107,11 +133,7 @@ def resolve_expected(task: EvaluationTask, graph: DualKnowledgeGraph) -> dict:
     if task.task_type == "trend":
         company = task.companies[0]
         frame = graph.facts(company)
-        years = sorted(int(year) for year in frame["year"].unique())
-        requested = _requested_years(task.question)
-        if len(requested) >= 2:
-            start, end = requested[0], requested[-1]
-            years = [year for year in years if start <= year <= end]
+        years = _analysis_years(frame, task.question)
         values = {}
         used_years = []
         for year in years:
@@ -135,7 +157,12 @@ def resolve_expected(task: EvaluationTask, graph: DualKnowledgeGraph) -> dict:
         if not common_years:
             return {"values": {}, "source_ids": [], "years": []}
 
-        year = int(max(common_years))
+        requested = _requested_years(task.question)
+        if requested and requested[-1] in common_years:
+            year = requested[-1]
+        else:
+            year = int(max(common_years))
+
         values = {}
         source_ids = []
         for company in task.companies:
@@ -149,6 +176,58 @@ def resolve_expected(task: EvaluationTask, graph: DualKnowledgeGraph) -> dict:
             "values": values,
             "source_ids": list(dict.fromkeys(source_ids)),
             "years": [year],
+        }
+
+    if task.task_type == "risk":
+        company = task.companies[0]
+        frame = graph.facts(company)
+        facts = _facts_by_year(frame)
+        ratios = _ratios_by_year(frame)
+        years = _analysis_years(frame, task.question)
+        if not years:
+            return {"values": {}, "source_ids": [], "years": []}
+
+        latest = years[-1]
+        margin_values = [
+            ratios[year].get("operating_margin")
+            for year in years
+            if ratios[year].get("operating_margin") is not None
+        ]
+        risk = assess_financial_risk(
+            ratios[latest].get("debt_ratio"),
+            ratios[latest].get("operating_margin"),
+            trend_direction(margin_values),
+        )
+        sources = graph.sources(company, years)
+        return {
+            "values": {"risk_score": float(risk["score"])},
+            "source_ids": [item["source_id"] for item in sources],
+            "years": years,
+            "risk_level": risk["level"],
+        }
+
+    if task.task_type == "summary":
+        company = task.companies[0]
+        frame = graph.facts(company)
+        facts = _facts_by_year(frame)
+        ratios = _ratios_by_year(frame)
+        years = _analysis_years(frame, task.question)
+        if not years:
+            return {"values": {}, "source_ids": [], "years": []}
+
+        latest = years[-1]
+        values = {
+            "revenue": facts[latest].get("revenue"),
+            "operating_margin": ratios[latest].get("operating_margin"),
+            "debt_ratio": ratios[latest].get("debt_ratio"),
+            "roe": ratios[latest].get("roe"),
+        }
+        values = {key: value for key, value in values.items() if value is not None}
+        sources = graph.sources(company, years)
+        return {
+            "values": values,
+            "source_ids": [item["source_id"] for item in sources],
+            "years": years,
         }
 
     raise ValueError(f"지원하지 않는 task_type입니다: {task.task_type}")
@@ -217,11 +296,11 @@ def _llm_prediction(
     return client.complete_json(system, user)
 
 
-def _full_prediction(
+def _engine_prediction(
     task: EvaluationTask,
     engine: FinSkillEngine,
     registry: SkillRegistry,
-    llm_client: LLMClient | None,
+    llm_client: LLMClient | None = None,
 ) -> dict:
     result = engine.answer(task.question)
     answer = result["answer"]
@@ -294,6 +373,7 @@ def score_prediction(task: EvaluationTask, expected: dict, prediction: dict) -> 
         if prediction.get("target_skill") == task.target_skill
         else 0.0,
         "unsupported_rate": unsupported_rate,
+        "unsupported_value_source_rate": unsupported_rate,
     }
 
 
@@ -303,25 +383,59 @@ class EvaluationRunner:
         graph: DualKnowledgeGraph,
         registry: SkillRegistry,
         llm_client: LLMClient | None = None,
+        skill_predictor: Callable[[str], str] | None = None,
     ):
         self.graph = graph
         self.registry = registry
         self.llm_client = llm_client
-        self.engine = FinSkillEngine(graph, registry)
+        self.full_router_mode = "trained" if skill_predictor is not None else "rule"
+        self.rule_python_engine = FinSkillEngine(
+            graph,
+            registry,
+            use_skill_plan=False,
+        )
+        self.trained_no_skill_engine = FinSkillEngine(
+            graph,
+            registry,
+            skill_predictor=skill_predictor,
+            use_skill_plan=False,
+        )
+        self.full_engine = FinSkillEngine(
+            graph,
+            registry,
+            skill_predictor=skill_predictor,
+            use_skill_plan=True,
+        )
 
     def run_task(self, task: EvaluationTask, system: str) -> dict:
         expected = resolve_expected(task, self.graph)
         started = time.perf_counter()
         error = None
+        router_mode = None
 
         try:
             if system == SYSTEM_FULL:
-                prediction = _full_prediction(
+                prediction = _engine_prediction(
                     task,
-                    self.engine,
+                    self.full_engine,
                     self.registry,
                     self.llm_client,
                 )
+                router_mode = self.full_router_mode
+            elif system == SYSTEM_TRAINED_NO_SKILL:
+                prediction = _engine_prediction(
+                    task,
+                    self.trained_no_skill_engine,
+                    self.registry,
+                )
+                router_mode = self.full_router_mode
+            elif system == SYSTEM_FINANCIAL_KG_PYTHON:
+                prediction = _engine_prediction(
+                    task,
+                    self.rule_python_engine,
+                    self.registry,
+                )
+                router_mode = "rule"
             elif system == SYSTEM_LLM_ONLY:
                 if self.llm_client is None:
                     raise RuntimeError("LLM 설정이 필요합니다.")
@@ -332,6 +446,7 @@ class EvaluationRunner:
                     self.registry,
                     financial_context=None,
                 )
+                router_mode = "llm"
             elif system == SYSTEM_FINANCIAL_KG:
                 if self.llm_client is None:
                     raise RuntimeError("LLM 설정이 필요합니다.")
@@ -342,6 +457,7 @@ class EvaluationRunner:
                     self.registry,
                     financial_context=build_financial_context(task, self.graph),
                 )
+                router_mode = "llm"
             else:
                 raise ValueError(f"지원하지 않는 system입니다: {system}")
         except Exception as exc:
@@ -355,17 +471,25 @@ class EvaluationRunner:
 
         latency_ms = (time.perf_counter() - started) * 1000
         scores = score_prediction(task, expected, prediction)
+        expected_plan = list(self.registry.plan(task.target_skill))
+        plan_accuracy = (
+            1.0
+            if prediction.get("skill_plan") == expected_plan
+            else 0.0
+        )
         return {
             "task_id": task.task_id,
             "task_type": task.task_type,
             "question": task.question,
             "system": system,
+            "router_mode": router_mode,
             "target_skill": task.target_skill,
             "metric": task.metric,
             "companies": list(task.companies),
             "expected": expected,
             "prediction": prediction,
             **scores,
+            "plan_accuracy": plan_accuracy,
             "latency_ms": latency_ms,
             "error": error,
         }
@@ -382,24 +506,32 @@ class EvaluationRunner:
         ]
 
 
-def summarize_results(results: list[dict]) -> pd.DataFrame:
-    if not results:
-        return pd.DataFrame()
-
-    frame = pd.DataFrame(
+def _result_frame(results: list[dict]) -> pd.DataFrame:
+    return pd.DataFrame(
         [
             {
                 "system": item["system"],
+                "task_type": item["task_type"],
                 "numeric_accuracy": item["numeric_accuracy"],
                 "evidence_f1": item["evidence_f1"],
                 "skill_accuracy": item["skill_accuracy"],
-                "unsupported_rate": item["unsupported_rate"],
+                "plan_accuracy": item["plan_accuracy"],
+                "unsupported_value_source_rate": item[
+                    "unsupported_value_source_rate"
+                ],
                 "latency_ms": item["latency_ms"],
                 "error": 1 if item["error"] else 0,
             }
             for item in results
         ]
     )
+
+
+def summarize_results(results: list[dict]) -> pd.DataFrame:
+    if not results:
+        return pd.DataFrame()
+
+    frame = _result_frame(results)
     summary = (
         frame.groupby("system", as_index=False)
         .agg(
@@ -407,9 +539,37 @@ def summarize_results(results: list[dict]) -> pd.DataFrame:
             numeric_accuracy=("numeric_accuracy", "mean"),
             evidence_f1=("evidence_f1", "mean"),
             skill_accuracy=("skill_accuracy", "mean"),
-            unsupported_rate=("unsupported_rate", "mean"),
+            plan_accuracy=("plan_accuracy", "mean"),
+            unsupported_value_source_rate=(
+                "unsupported_value_source_rate",
+                "mean",
+            ),
             latency_ms=("latency_ms", "mean"),
             errors=("error", "sum"),
         )
     )
+    summary["unsupported_rate"] = summary["unsupported_value_source_rate"]
     return summary.sort_values("system").reset_index(drop=True)
+
+
+def summarize_results_by_task(results: list[dict]) -> pd.DataFrame:
+    if not results:
+        return pd.DataFrame()
+
+    frame = _result_frame(results)
+    summary = (
+        frame.groupby(["system", "task_type"], as_index=False)
+        .agg(
+            tasks=("task_type", "size"),
+            numeric_accuracy=("numeric_accuracy", "mean"),
+            evidence_f1=("evidence_f1", "mean"),
+            skill_accuracy=("skill_accuracy", "mean"),
+            unsupported_value_source_rate=(
+                "unsupported_value_source_rate",
+                "mean",
+            ),
+            latency_ms=("latency_ms", "mean"),
+            errors=("error", "sum"),
+        )
+    )
+    return summary.sort_values(["system", "task_type"]).reset_index(drop=True)

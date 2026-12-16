@@ -34,3 +34,27 @@
 {"id":"compare-010","question":"NAVER와 SK텔레콤의 최근 공통 연도 부채비율을 비교해줘.","companies":["NAVER","SK텔레콤"],"task_type":"comparison","metric":"debt_ratio","target_skill":"company_comparison"}
 {"id":"compare-011","question":"카카오와 KT의 최근 공통 연도 ROE를 비교해줘.","companies":["카카오","KT"],"task_type":"comparison","metric":"roe","target_skill":"company_comparison"}
 {"id":"compare-012","question":"LG전자와 삼성전자의 최근 공통 연도 영업이익률을 비교해줘.","companies":["LG전자","삼성전자"],"task_type":"comparison","metric":"operating_margin","target_skill":"company_comparison"}
+{"id":"risk-001","question":"삼성전자 최근 재무 위험 신호가 어떤지 확인해줘.","companies":["삼성전자"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-002","question":"SK하이닉스 재무적으로 위험한 편인지 봐줘.","companies":["SK하이닉스"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-003","question":"현대자동차의 2025년 재무 건전성을 부채와 수익성 기준으로 확인해줘.","companies":["현대자동차"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-004","question":"기아 최근 재무가 안정적인지 위험 신호를 정리해줘.","companies":["기아"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-005","question":"NAVER의 재무 위험 수준을 확인해줘.","companies":["NAVER"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-006","question":"카카오 부채와 영업수익성 기준으로 리스크를 봐줘.","companies":["카카오"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-007","question":"LG전자의 2025년 재무 위험 신호를 알려줘.","companies":["LG전자"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-008","question":"LG에너지솔루션 최근 재무상태가 위험한 편인지 확인해줘.","companies":["LG에너지솔루션"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-009","question":"POSCO홀딩스의 재무 건전성 수준을 체크해줘.","companies":["POSCO홀딩스"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-010","question":"셀트리온 최근 재무 위험도가 어느 정도인지 알려줘.","companies":["셀트리온"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-011","question":"삼성바이오로직스 재무적으로 안정적인 편인지 분석해줘.","companies":["삼성바이오로직스"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"risk-012","question":"KT의 부채 수준과 수익성 흐름을 기준으로 위험 신호를 봐줘.","companies":["KT"],"task_type":"risk","metric":"risk_score","target_skill":"financial_risk_analysis"}
+{"id":"summary-001","question":"삼성전자 최근 재무상태를 전체적으로 정리해줘.","companies":["삼성전자"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-002","question":"SK하이닉스의 2025년 실적과 주요 재무비율을 한 번에 요약해줘.","companies":["SK하이닉스"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-003","question":"현대자동차 최근 재무 흐름을 종합해서 설명해줘.","companies":["현대자동차"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-004","question":"기아의 매출, 수익성, 부채 수준을 같이 정리해줘.","companies":["기아"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-005","question":"현대모비스 2025년 재무상태를 전체적으로 요약해줘.","companies":["현대모비스"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-006","question":"NAVER 최근 실적과 주요 재무지표를 종합해서 보여줘.","companies":["NAVER"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-007","question":"카카오 재무 상황을 전체적으로 정리해줘.","companies":["카카오"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-008","question":"LG전자 2025년 실적과 재무비율을 같이 요약해줘.","companies":["LG전자"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-009","question":"LG에너지솔루션 최근 재무상태를 한 번에 설명해줘.","companies":["LG에너지솔루션"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-010","question":"POSCO홀딩스 매출과 수익성, 부채 수준까지 같이 정리해줘.","companies":["POSCO홀딩스"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-011","question":"삼성바이오로직스 최근 재무정보를 종합 요약해줘.","companies":["삼성바이오로직스"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}
+{"id":"summary-012","question":"SK텔레콤의 2025년 재무상태와 주요 비율을 정리해줘.","companies":["SK텔레콤"],"task_type":"summary","metric":"summary","target_skill":"financial_summary_generation"}

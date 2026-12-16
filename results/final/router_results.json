@@ -1,0 +1,84 @@
+{
+  "generated_test": {
+    "dataset": "14,000 generated questions (10,000 train / 2,000 validation / 2,000 test)",
+    "accuracy": 0.8845,
+    "macro_f1": 0.8792
+  },
+  "development_hard_cases": {
+    "dataset": "50 human-written development hard cases",
+    "rule_router": {
+      "accuracy": 0.88,
+      "macro_f1": 0.8821298771224736
+    },
+    "trained_router": {
+      "accuracy": 0.98,
+      "macro_f1": 0.9799498746867169
+    },
+    "note": "This set was used during error analysis, so it is not the final generalization result."
+  },
+  "independent_holdout": {
+    "dataset": "50 independent human-written holdout questions",
+    "rule_router": {
+      "accuracy": 0.56,
+      "macro_f1": 0.5702020202020202
+    },
+    "trained_router": {
+      "accuracy": 0.84,
+      "macro_f1": 0.8365656565656566
+    },
+    "by_class": {
+      "company_comparison": {
+        "rule_accuracy": 0.5,
+        "trained_accuracy": 0.8
+      },
+      "financial_metric_calculation": {
+        "rule_accuracy": 0.9,
+        "trained_accuracy": 0.9
+      },
+      "financial_risk_analysis": {
+        "rule_accuracy": 0.6,
+        "trained_accuracy": 1
+      },
+      "financial_summary_generation": {
+        "rule_accuracy": 0.5,
+        "trained_accuracy": 0.9
+      },
+      "financial_trend_analysis": {
+        "rule_accuracy": 0.3,
+        "trained_accuracy": 0.6
+      }
+    }
+  },
+  "pipeline_smoke_test": {
+    "dataset": "data/sample_evaluation_questions.jsonl",
+    "cases": 10,
+    "systems": {
+      "financial_kg_python": {
+        "numeric_accuracy": 1,
+        "evidence_f1": 1,
+        "skill_accuracy": 1,
+        "plan_accuracy": 0
+      },
+      "financial_kg_python_trained": {
+        "numeric_accuracy": 1,
+        "evidence_f1": 1,
+        "skill_accuracy": 1,
+        "plan_accuracy": 0
+      },
+      "llm_skill_financial_kg": {
+        "numeric_accuracy": 1,
+        "evidence_f1": 1,
+        "skill_accuracy": 1,
+        "plan_accuracy": 1
+      }
+    },
+    "note": "Smoke test only. Do not use these sample-data numbers as the final OpenDART benchmark."
+  },
+  "pending": [
+    "OpenDART 15-company deterministic benchmark",
+    "LLM Only / LLM + Financial KG / deterministic / trained-router / full comparison"
+  ],
+  "github_actions_run": 49713634933,
+  "commit": "cec135e9d39e5eab7863f32ffa373e3befd23f72",
+  "date": "2026-12-16"
+}

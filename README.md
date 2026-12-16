@@ -11,9 +11,10 @@ OpenDART 재무 데이터를 Financial KG로 정리하고, 재무분석 절차�
 - 7개 `SKILL.md`
 - 재무비율, 추세, Risk Signal 계산
 - 사용자 질문 데모
-- 36개 평가 질문
-- `LLM Only`, `LLM + Financial KG`, `LLM + Skill KG + Financial KG` 비교
-- Numerical Accuracy, Evidence F1, Skill Accuracy, Unsupported Rate, Latency 평가
+- 60개 평가 질문: metric, trend, comparison, risk, summary 각 12개
+- Rule Router와 학습 Router 비교용 독립 human holdout 50문항
+- LLM, Financial KG, Python 계산, 학습 Router, Skill KG를 단계별로 분리한 최종 비교
+- Numerical Accuracy, Evidence F1, Skill Accuracy, Plan Accuracy, Unsupported Value/Source Rate, Latency 평가
 
 > API Key는 저장소에 넣지 않습니다.  
 > 실제 DART 데이터는 `scripts/fetch_dart_data.py`로 생성합니다.
@@ -40,7 +41,7 @@ LLM
 → 필요한 경우 계산 결과를 문장으로 정리
 ```
 
-이 구조가 실제로 도움이 되는지는 감으로 판단하지 않고, 같은 36개 질문을 세 조건으로 나눠 비교하도록 했습니다.
+이 구조가 실제로 도움이 되는지는 감으로 판단하지 않고, 60개 금융 질문을 여러 조건으로 나눠 비교하도록 했습니다. Router도 생성 데이터 성능만 보지 않고 별도로 작성한 50개 human holdout 질문에서 Rule Router와 학습 Router를 비교했습니다.
 
 ---
 
@@ -336,33 +337,40 @@ manifest에는 실제 corp code, 사업연도, CFS/OFS 구분, 수집된 metric,
 
 ## 평가
 
-비교 대상은 세 가지입니다.
+최종 평가는 한 번에 모든 구성요소를 바꾸지 않고, 데이터 grounding, Python 계산, Router, Skill KG의 영향을 나눠서 볼 수 있도록 구성했습니다.
 
-| System | Financial KG | Skill KG | 계산 |
-| --- | :---: | :---: | --- |
-| `llm_only` | X | X | LLM |
-| `llm_financial_kg` | O | X | LLM |
-| `llm_skill_financial_kg` | O | O | Python + LLM rendering |
+| System | Financial KG | Python 계산 | Router | Skill KG |
+| --- | :---: | :---: | --- | :---: |
+| `llm_only` | X | X | LLM | X |
+| `llm_financial_kg` | O | X | LLM | X |
+| `financial_kg_python` | O | O | Rule | X |
+| `financial_kg_python_trained` | O | O | Trained | X |
+| `llm_skill_financial_kg` | O | O | Trained | O |
 
-평가 질문은 총 36개입니다.
+평가 질문은 총 60개입니다.
 
-| 유형 | 문항 수 | 예시 |
+| 유형 | 문항 수 | Target SKILL |
 | --- | ---: | --- |
-| metric | 12 | 삼성전자의 2025년 부채비율은 몇 %인가? |
-| trend | 12 | SK하이닉스의 2023~2025년 매출 추세는? |
-| comparison | 12 | 현대자동차와 기아의 ROE를 비교해줘 |
+| metric | 12 | `financial_metric_calculation` |
+| trend | 12 | `financial_trend_analysis` |
+| comparison | 12 | `company_comparison` |
+| risk | 12 | `financial_risk_analysis` |
+| summary | 12 | `financial_summary_generation` |
 
-정답 숫자를 JSONL에 직접 적어두지 않았습니다. 실행 시 Financial KG의 값과 동일한 Python 공식으로 ground truth를 계산합니다.
+정답 수치를 JSONL에 직접 적어두지 않고, 실행 시 Financial KG의 원본 값과 동일한 Python 공식으로 expected value를 계산합니다.
 
-평가 지표는 다음 다섯 가지입니다.
+평가 지표는 다음과 같습니다.
 
 | 지표 | 확인하는 내용 |
 | --- | --- |
 | Numerical Accuracy | 계산값이 정답 허용 오차 안에 있는지 |
 | Evidence F1 | 실제 사용한 DART 출처를 맞게 제시했는지 |
 | Skill Accuracy | 질문에 맞는 target SKILL을 선택했는지 |
-| Unsupported Rate | 근거에 없는 수치나 source를 추가했는지 |
+| Plan Accuracy | target SKILL에 필요한 dependency plan을 올바르게 생성했는지 |
+| Unsupported Value/Source Rate | 기대하지 않은 값이나 source를 추가했는지 |
 | Latency | 질문 하나를 처리하는 데 걸린 시간 |
+
+`Unsupported Value/Source Rate`는 자연어 문장 전체의 hallucination rate를 의미하지 않습니다. 평가에서 기대하지 않은 value key와 source id를 추가했는지를 측정하는 지표입니다.
 
 실행:
 
@@ -371,24 +379,29 @@ export LLM_API_URL="YOUR_CHAT_COMPLETIONS_ENDPOINT"
 export LLM_API_KEY="YOUR_KEY"
 export LLM_MODEL="YOUR_MODEL"
 
-python scripts/run_evaluation.py
+python scripts/run_evaluation.py \
+  --router-model edubridge/artifacts/skill_router.joblib \
+  --require-trained-router
 ```
 
-결과는 아래에 저장됩니다.
+결과는 아래 파일로 저장합니다.
 
 ```text
 outputs/evaluation/
 ├── results.jsonl
-└── summary.csv
+├── summary.csv
+├── summary_by_task.csv
+└── experiment_config.json
 ```
 
-LLM 설정 없이 full system만 먼저 확인할 수도 있습니다.
+LLM 없이 deterministic 조건만 먼저 확인할 수도 있습니다.
 
 ```bash
-python scripts/run_evaluation.py --systems llm_skill_financial_kg
+python scripts/run_evaluation.py \
+  --systems financial_kg_python financial_kg_python_trained llm_skill_financial_kg \
+  --router-model edubridge/artifacts/skill_router.joblib \
+  --require-trained-router
 ```
-
----
 
 ## EduBridge에서 학습
 
@@ -434,6 +447,19 @@ python edubridge/inference.py \
 Financial KG와 Skill KG 자체는 학습 대상이 아니라 데이터와 업무 구조를 표현하는 그래프입니다. EduBridge에서 학습하는 부분은 사용자 질문을 5개 target SKILL 중 하나로 분류하는 Router입니다.
 
 기존 `edubridge/main.py`는 외부 의존성 없이 흐름만 확인하는 보조 실행 파일로 남겨두었습니다.
+
+### Router 평가 결과
+
+생성된 test split과 별도로, 학습 문장과 겹치지 않도록 직접 작성한 50개 holdout 질문에서 Rule Router와 학습 Router를 비교했습니다.
+
+| Router | Accuracy | Macro F1 |
+| --- | ---: | ---: |
+| Rule Router | 0.560 | 0.570 |
+| Trained Router | **0.840** | **0.837** |
+
+학습 Router는 독립 holdout에서 Rule Router보다 Accuracy가 28%p 높았습니다. 다만 trend 유형은 60%로 가장 낮아 최종 오류 분석에서 따로 확인합니다.
+
+재현 가능한 결과와 현재 실험 상태는 [results/final/README.md](results/final/README.md)에 정리했습니다.
 
 자세한 학습 방법은 [edubridge/README.md](edubridge/README.md)에 정리했습니다.
 
@@ -488,15 +514,16 @@ LLM을 사용하지 않아도 KG 조회, SKILL routing, 재무 계산은 동작�
 
 ## Demo Site
 
-Streamlit 화면은 아래 6개 영역으로 구성했습니다.
+Streamlit 화면은 아래 영역으로 구성했습니다.
 
 ```text
+Home
 Overview
-Chat Demo
+Ask
 Knowledge Graph
 SKILL Explorer
 Evaluation
-DART Cohort
+Dataset
 ```
 
 `Knowledge Graph`에서는 기업과 연도를 바꿔가며 Financial KG를 확인할 수 있고, Skill KG에서는 중심 SKILL을 선택해 dependency와 metric bridge를 볼 수 있습니다.
