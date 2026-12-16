@@ -13,6 +13,7 @@ from src.finskillkg.evaluation import load_evaluation_tasks
 from src.finskillkg.graph import DualKnowledgeGraph
 from src.finskillkg.llm import LLMClient
 from src.finskillkg.metrics import calculate_ratios, format_money
+from src.finskillkg.ml_router import TrainedSkillRouter
 from src.finskillkg.normalize import METRIC_LABELS, load_financial_csv
 from src.finskillkg.skills import SkillRegistry
 from src.finskillkg.visualize import (
@@ -1351,7 +1352,23 @@ registry = SkillRegistry.load(skills_dir)
 graph = DualKnowledgeGraph()
 graph.add_financial_data(frame)
 graph.add_skill_registry(registry)
-engine = FinSkillEngine(graph, registry)
+
+router_model_path = Path(
+    _setting(
+        "FINSKILL_ROUTER_MODEL",
+        "edubridge/artifacts/skill_router.joblib",
+    )
+)
+trained_router = (
+    TrainedSkillRouter(router_model_path)
+    if router_model_path.exists()
+    else None
+)
+engine = FinSkillEngine(
+    graph,
+    registry,
+    skill_predictor=trained_router.predict if trained_router is not None else None,
+)
 llm_client = build_llm_client()
 summary = graph.summary()
 
@@ -1360,6 +1377,7 @@ companies = graph.company_names()
 is_sample = data_path.name == "sample_financials.csv"
 data_label = "Sample" if is_sample else "OpenDART"
 llm_label = "Connected" if llm_client is not None else "Off"
+router_label = "Trained" if trained_router is not None else "Rule fallback"
 
 
 with st.sidebar:
@@ -2035,7 +2053,7 @@ elif page == "SKILL Explorer":
 elif page == "Evaluation":
     render_page_header(
         "Evaluation",
-        "동일한 금융 질문을 세 시스템에 적용하고 수치 정확도, 근거와 SKILL 선택 성능을 비교합니다.",
+        "동일한 금융 질문을 네 시스템에 적용해 수치 정확도, 근거, SKILL 선택과 계산 방식의 영향을 비교합니다.",
         "Benchmark",
     )
 
@@ -2057,7 +2075,7 @@ elif page == "Evaluation":
         ("Numerical", "Accuracy", "수치 정답"),
         ("Evidence", "F1", "공시 근거"),
         ("Skill", "Accuracy", "라우팅"),
-        ("Unsupported", "Rate", "근거 없는 주장"),
+        ("Unsupported", "Rate", "근거 없는 값/출처"),
         ("Latency", "ms", "처리 시간"),
     ]
     for col, item in zip(metric_cols, metric_items):
@@ -2069,7 +2087,7 @@ elif page == "Evaluation":
 
     left, right = st.columns([1.55, 1])
     with left:
-        render_section_title("Latest benchmark", "3-system comparison")
+        render_section_title("Latest benchmark", "4-system comparison")
         if result_path.exists():
             benchmark = pd.read_csv(result_path)
             st.dataframe(
