@@ -32,9 +32,19 @@ jobs:
       - name: Train Skill Router
         run: python edubridge/train.py --epochs 20
 
-      - name: Evaluate Router hard cases
-        run: |
-          python scripts/evaluate_router.py             --model edubridge/artifacts/skill_router.joblib             --output outputs/router_eval
+      - name: Evaluate Router development hard cases
+        run: >
+          python scripts/evaluate_router.py
+          --dataset data/router_hard_cases.jsonl
+          --model edubridge/artifacts/skill_router.joblib
+          --output outputs/router_eval
+
+      - name: Evaluate Router independent holdout
+        run: >
+          python scripts/evaluate_router.py
+          --dataset data/router_holdout.jsonl
+          --model edubridge/artifacts/skill_router.joblib
+          --output outputs/router_holdout
 
       - name: Fetch OpenDART snapshot when secret is available
         if: env.DART_API_KEY != ''
@@ -42,13 +52,23 @@ jobs:
 
       - name: Run deterministic final benchmark
         if: env.DART_API_KEY != ''
-        run: |
-          python scripts/run_evaluation.py             --data data/dart_financials.csv             --systems financial_kg_python llm_skill_financial_kg             --router-model edubridge/artifacts/skill_router.joblib             --require-trained-router             --output outputs/final_deterministic
+        run: >
+          python scripts/run_evaluation.py
+          --data data/dart_financials.csv
+          --systems financial_kg_python llm_skill_financial_kg
+          --router-model edubridge/artifacts/skill_router.joblib
+          --require-trained-router
+          --output outputs/final_deterministic
 
       - name: Run full four-system benchmark
         if: env.DART_API_KEY != '' && env.LLM_API_URL != '' && env.LLM_API_KEY != '' && env.LLM_MODEL != ''
-        run: |
-          python scripts/run_evaluation.py             --data data/dart_financials.csv             --systems llm_only llm_financial_kg financial_kg_python llm_skill_financial_kg             --router-model edubridge/artifacts/skill_router.joblib             --require-trained-router             --output outputs/final_full
+        run: >
+          python scripts/run_evaluation.py
+          --data data/dart_financials.csv
+          --systems llm_only llm_financial_kg financial_kg_python llm_skill_financial_kg
+          --router-model edubridge/artifacts/skill_router.joblib
+          --require-trained-router
+          --output outputs/final_full
 
       - name: Upload final experiment artifacts
         uses: actions/upload-artifact@v4
