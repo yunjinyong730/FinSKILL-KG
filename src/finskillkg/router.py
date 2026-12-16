@@ -23,6 +23,7 @@ METRIC_QUERY_MAP = [
     ("성장률", "revenue_growth"),
     ("roa", "roa"),
     ("총자산이익률", "roa"),
+    ("자산 대비 순이익 비율", "roa"),
     ("roe", "roe"),
     ("자기자본이익률", "roe"),
     ("영업이익", "operating_income"),
@@ -85,24 +86,53 @@ def route_query(
             raise ValueError(f"지원하지 않는 target skill입니다: {target_skill}")
         skill = target_skill
         intent = SKILL_TO_INTENT[skill]
-    elif any(word in text for word in ["비교", "vs", "대비"]):
-        intent = "comparison"
-        skill = "company_comparison"
-    elif any(word in text for word in ["위험", "리스크", "건전", "안정", "악화"]):
-        intent = "risk"
-        skill = "financial_risk_analysis"
-    elif metric is not None and not any(word in text for word in ["추세", "변화", "최근"]):
-        intent = "metric"
-        skill = "financial_metric_calculation"
-    elif any(word in text for word in ["재무상태", "전체 분석", "종합", "요약"]):
-        intent = "summary"
-        skill = "financial_summary_generation"
-    elif any(word in text for word in ["추세", "변화", "최근", "증가", "감소", "성장"]):
-        intent = "trend"
-        skill = "financial_trend_analysis"
     else:
-        intent = "summary"
-        skill = "financial_summary_generation"
+        comparison_words = ["비교", "vs", "차이", "나란히"]
+        trend_words = [
+            "추세",
+            "변화",
+            "최근",
+            "증가",
+            "감소",
+            "성장",
+            "흐름",
+            "움직",
+            "방향",
+            "낮아지",
+            "높아지",
+        ]
+        risk_words = ["위험", "리스크", "건전", "안정", "악화", "나빠"]
+        summary_words = ["재무상태", "전체 분석", "종합", "요약", "전반", "브리핑"]
+
+        is_comparison = (
+            any(word in text for word in comparison_words)
+            or ("대비" in text and len(companies) >= 2)
+            or (
+                len(companies) >= 2
+                and any(word in text for word in ["중", "둘", "두 회사"])
+            )
+        )
+        if is_comparison:
+            intent = "comparison"
+            skill = "company_comparison"
+        elif any(word in text for word in summary_words):
+            intent = "summary"
+            skill = "financial_summary_generation"
+        elif metric is not None and any(word in text for word in trend_words):
+            intent = "trend"
+            skill = "financial_trend_analysis"
+        elif any(word in text for word in risk_words):
+            intent = "risk"
+            skill = "financial_risk_analysis"
+        elif metric is not None:
+            intent = "metric"
+            skill = "financial_metric_calculation"
+        elif any(word in text for word in trend_words):
+            intent = "trend"
+            skill = "financial_trend_analysis"
+        else:
+            intent = "summary"
+            skill = "financial_summary_generation"
 
     return QueryRoute(
         intent=intent,
