@@ -46,6 +46,16 @@ jobs:
           --model edubridge/artifacts/skill_router.joblib
           --output outputs/router_holdout
 
+      - name: Run sample deterministic benchmark
+        run: >
+          python scripts/run_evaluation.py
+          --data data/sample_financials.csv
+          --dataset data/sample_evaluation_questions.jsonl
+          --systems financial_kg_python financial_kg_python_trained llm_skill_financial_kg
+          --router-model edubridge/artifacts/skill_router.joblib
+          --require-trained-router
+          --output outputs/sample_benchmark
+
       - name: Fetch OpenDART snapshot when secret is available
         if: env.DART_API_KEY != ''
         run: python scripts/fetch_dart_data.py
@@ -82,5 +92,6 @@ jobs:
             edubridge/artifacts/dataset/manifest.json
             outputs/router_eval/
             outputs/router_holdout/
+            outputs/sample_benchmark/
             outputs/final_deterministic/
             outputs/final_full/
