@@ -20,6 +20,13 @@ systems:
     calculation: python
     router: rule
 
+  - id: financial_kg_python_trained
+    label: Financial KG + Python + Trained Router
+    financial_kg: true
+    skill_kg: false
+    calculation: python
+    router: trained
+
   - id: llm_skill_financial_kg
     label: FinSKILL-KG Full
     financial_kg: true
@@ -31,6 +38,7 @@ metrics:
   - numeric_accuracy
   - evidence_f1
   - skill_accuracy
+  - plan_accuracy
   - unsupported_value_source_rate
   - latency_ms
 
