@@ -1,0 +1,65 @@
+name: final-experiments
+
+on:
+  push:
+    branches:
+      - final-evaluation-pipeline
+  workflow_dispatch:
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    env:
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      LLM_API_URL: ${{ secrets.LLM_API_URL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Train Skill Router
+        run: python edubridge/train.py --epochs 20
+
+      - name: Evaluate Router hard cases
+        run: |
+          python scripts/evaluate_router.py             --model edubridge/artifacts/skill_router.joblib             --output outputs/router_eval
+
+      - name: Fetch OpenDART snapshot when secret is available
+        if: env.DART_API_KEY != ''
+        run: python scripts/fetch_dart_data.py
+
+      - name: Run deterministic final benchmark
+        if: env.DART_API_KEY != ''
+        run: |
+          python scripts/run_evaluation.py             --data data/dart_financials.csv             --systems financial_kg_python llm_skill_financial_kg             --router-model edubridge/artifacts/skill_router.joblib             --require-trained-router             --output outputs/final_deterministic
+
+      - name: Run full four-system benchmark
+        if: env.DART_API_KEY != '' && env.LLM_API_URL != '' && env.LLM_API_KEY != '' && env.LLM_MODEL != ''
+        run: |
+          python scripts/run_evaluation.py             --data data/dart_financials.csv             --systems llm_only llm_financial_kg financial_kg_python llm_skill_financial_kg             --router-model edubridge/artifacts/skill_router.joblib             --require-trained-router             --output outputs/final_full
+
+      - name: Upload final experiment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: finskill-final-experiments
+          if-no-files-found: error
+          path: |
+            edubridge/artifacts/metrics.json
+            edubridge/artifacts/history.csv
+            edubridge/artifacts/confusion_matrix.csv
+            edubridge/artifacts/dataset/manifest.json
+            outputs/router_eval/
+            outputs/final_deterministic/
+            outputs/final_full/
