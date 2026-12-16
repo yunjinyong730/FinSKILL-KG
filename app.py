@@ -1562,7 +1562,7 @@ if page == "Home":
             "BENCHMARK",
             "Evaluation",
             "LLM Only와 KG 기반 시스템을 동일한 질문셋으로 비교해 수치 정확도와 근거성을 평가합니다.",
-            "36 tasks · 5 metrics",
+            "60 tasks · 6 metrics",
         ),
     ]
     for col, item in zip(feature_cols, feature_items):
@@ -2053,7 +2053,7 @@ elif page == "SKILL Explorer":
 elif page == "Evaluation":
     render_page_header(
         "Evaluation",
-        "동일한 금융 질문을 네 시스템에 적용해 수치 정확도, 근거, SKILL 선택과 계산 방식의 영향을 비교합니다.",
+        "동일한 금융 질문을 다섯 조건에 적용해 수치 정확도, 근거, Router와 Skill KG의 영향을 분리해 비교합니다.",
         "Benchmark",
     )
 
@@ -2070,11 +2070,12 @@ elif page == "Evaluation":
         ]
     )
 
-    metric_cols = st.columns(5)
+    metric_cols = st.columns(6)
     metric_items = [
         ("Numerical", "Accuracy", "수치 정답"),
         ("Evidence", "F1", "공시 근거"),
         ("Skill", "Accuracy", "라우팅"),
+        ("Plan", "Accuracy", "실행계획"),
         ("Unsupported", "Rate", "근거 없는 값/출처"),
         ("Latency", "ms", "처리 시간"),
     ]
@@ -2087,7 +2088,7 @@ elif page == "Evaluation":
 
     left, right = st.columns([1.55, 1])
     with left:
-        render_section_title("Latest benchmark", "4-system comparison")
+        render_section_title("Latest benchmark", "5-condition comparison")
         if result_path.exists():
             benchmark = pd.read_csv(result_path)
             st.dataframe(
