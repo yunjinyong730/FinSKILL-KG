@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - scripts/rebuild_dart_snapshot.py
+      - scripts/rebuild_dart_snapshot_hf.py
       - .github/workflows/rebuild-dart-snapshot.yml
   workflow_dispatch:
 
@@ -32,8 +33,8 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install beautifulsoup4
 
-      - name: Rebuild OpenDART snapshot from public bulk download
-        run: python scripts/rebuild_dart_snapshot.py
+      - name: Rebuild OpenDART snapshot from public DartLab mirror
+        run: python scripts/rebuild_dart_snapshot_hf.py
 
       - name: Validate generated snapshot
         run: |
@@ -68,5 +69,7 @@ jobs:
           path: |
             data/dart_financials.csv
             data/dart_financials.manifest.json
+            outputs/dart_financials_hf_mismatch.csv
+            outputs/dart_financials_hf_manifest.json
             outputs/opendart_bulk_debug.json
             outputs/opendart_bulk_members.json
