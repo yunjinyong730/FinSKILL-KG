@@ -61,5 +61,6 @@ jobs:
             edubridge/artifacts/confusion_matrix.csv
             edubridge/artifacts/dataset/manifest.json
             outputs/router_eval/
+            outputs/router_holdout/
             outputs/final_deterministic/
             outputs/final_full/
