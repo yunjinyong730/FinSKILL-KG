@@ -72,10 +72,15 @@ jobs:
 
       - name: Validate benchmark snapshot
         shell: bash
+        env:
+          DATA_SOURCE: ${{ inputs.data_source }}
         run: |
           python - <<'PY'
+          import os
           from pathlib import Path
+
           import pandas as pd
+          import yaml
 
           path = Path("data/dart_financials.csv")
           if not path.exists():
@@ -85,9 +90,49 @@ jobs:
           if frame.empty:
               raise SystemExit("data/dart_financials.csv is empty")
 
+          required = {
+              "company_code",
+              "company_name",
+              "year",
+              "metric",
+              "value",
+              "unit",
+              "source_id",
+              "source_name",
+          }
+          missing = sorted(required - set(frame.columns))
+          if missing:
+              raise SystemExit(f"missing required columns: {missing}")
+
+          config = yaml.safe_load(Path("config/dart_companies.yaml").read_text(encoding="utf-8"))
+          expected_companies = {item["name"] for item in config["companies"]}
+          expected_years = {int(year) for year in config["years"]}
+          actual_companies = set(frame["company_name"].dropna().astype(str))
+          actual_years = set(pd.to_numeric(frame["year"], errors="coerce").dropna().astype(int))
+
+          if actual_companies != expected_companies:
+              raise SystemExit(
+                  "company cohort mismatch: "
+                  f"missing={sorted(expected_companies - actual_companies)}, "
+                  f"extra={sorted(actual_companies - expected_companies)}"
+              )
+          if actual_years != expected_years:
+              raise SystemExit(
+                  f"year range mismatch: expected={sorted(expected_years)}, "
+                  f"actual={sorted(actual_years)}"
+              )
+
+          if os.environ.get("DATA_SOURCE") == "repository" and len(frame) != 261:
+              raise SystemExit(
+                  "repository snapshot must match the interim-report dataset: "
+                  f"expected 261 Financial Facts, got {len(frame)}"
+              )
+
           print(f"snapshot={path}")
           print(f"rows={len(frame)}")
-          print(f"columns={list(frame.columns)}")
+          print(f"companies={len(actual_companies)}")
+          print(f"years={sorted(actual_years)}")
+          print(f"metrics={sorted(frame['metric'].dropna().astype(str).unique())}")
           PY
 
       - name: Train Skill Router
