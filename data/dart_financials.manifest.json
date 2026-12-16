@@ -1,0 +1,743 @@
+{
+  "source": "OpenDART fnlttSinglAcntAll via DartLab public parquet mirror",
+  "mirror": "eddmpython/dartlab-data",
+  "license": "CC BY 4.0",
+  "generated_at_utc": "2026-12-16T04:58:15.739535+00:00",
+  "requested_companies": [
+    "삼성전자",
+    "SK하이닉스",
+    "현대자동차",
+    "기아",
+    "현대모비스",
+    "NAVER",
+    "카카오",
+    "LG전자",
+    "LG에너지솔루션",
+    "삼성SDI",
+    "POSCO홀딩스",
+    "셀트리온",
+    "삼성바이오로직스",
+    "SK텔레콤",
+    "KT"
+  ],
+  "requested_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "rows": 261,
+  "normalization": "FinSKILL-KG normalize_dart_records; CFS preferred, OFS fallback",
+  "collected": [
+    {
+      "company_name": "삼성전자",
+      "ticker": "005930",
+      "company_code": "00126380",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성전자",
+      "ticker": "005930",
+      "company_code": "00126380",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성전자",
+      "ticker": "005930",
+      "company_code": "00126380",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "SK하이닉스",
+      "ticker": "000660",
+      "company_code": "00164779",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "SK하이닉스",
+      "ticker": "000660",
+      "company_code": "00164779",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "SK하이닉스",
+      "ticker": "000660",
+      "company_code": "00164779",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "현대자동차",
+      "ticker": "005380",
+      "company_code": "00164742",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 5
+    },
+    {
+      "company_name": "현대자동차",
+      "ticker": "005380",
+      "company_code": "00164742",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 5
+    },
+    {
+      "company_name": "현대자동차",
+      "ticker": "005380",
+      "company_code": "00164742",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 5
+    },
+    {
+      "company_name": "기아",
+      "ticker": "000270",
+      "company_code": "00106641",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "기아",
+      "ticker": "000270",
+      "company_code": "00106641",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "기아",
+      "ticker": "000270",
+      "company_code": "00106641",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "현대모비스",
+      "ticker": "012330",
+      "company_code": "00164788",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "현대모비스",
+      "ticker": "012330",
+      "company_code": "00164788",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "현대모비스",
+      "ticker": "012330",
+      "company_code": "00164788",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "NAVER",
+      "ticker": "035420",
+      "company_code": "00266961",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "NAVER",
+      "ticker": "035420",
+      "company_code": "00266961",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "NAVER",
+      "ticker": "035420",
+      "company_code": "00266961",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "카카오",
+      "ticker": "035720",
+      "company_code": "00258801",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "카카오",
+      "ticker": "035720",
+      "company_code": "00258801",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "카카오",
+      "ticker": "035720",
+      "company_code": "00258801",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "LG전자",
+      "ticker": "066570",
+      "company_code": "00401731",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 5
+    },
+    {
+      "company_name": "LG전자",
+      "ticker": "066570",
+      "company_code": "00401731",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "LG전자",
+      "ticker": "066570",
+      "company_code": "00401731",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "LG에너지솔루션",
+      "ticker": "373220",
+      "company_code": "01515323",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "LG에너지솔루션",
+      "ticker": "373220",
+      "company_code": "01515323",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "LG에너지솔루션",
+      "ticker": "373220",
+      "company_code": "01515323",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성SDI",
+      "ticker": "006400",
+      "company_code": "00126362",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성SDI",
+      "ticker": "006400",
+      "company_code": "00126362",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성SDI",
+      "ticker": "006400",
+      "company_code": "00126362",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "equity",
+        "revenue"
+      ],
+      "rows": 2
+    },
+    {
+      "company_name": "POSCO홀딩스",
+      "ticker": "005490",
+      "company_code": "00155319",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "POSCO홀딩스",
+      "ticker": "005490",
+      "company_code": "00155319",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "POSCO홀딩스",
+      "ticker": "005490",
+      "company_code": "00155319",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "셀트리온",
+      "ticker": "068270",
+      "company_code": "00413046",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "셀트리온",
+      "ticker": "068270",
+      "company_code": "00413046",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "셀트리온",
+      "ticker": "068270",
+      "company_code": "00413046",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성바이오로직스",
+      "ticker": "207940",
+      "company_code": "00877059",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성바이오로직스",
+      "ticker": "207940",
+      "company_code": "00877059",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "삼성바이오로직스",
+      "ticker": "207940",
+      "company_code": "00877059",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "SK텔레콤",
+      "ticker": "017670",
+      "company_code": "00159023",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 5
+    },
+    {
+      "company_name": "SK텔레콤",
+      "ticker": "017670",
+      "company_code": "00159023",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "SK텔레콤",
+      "ticker": "017670",
+      "company_code": "00159023",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "KT",
+      "ticker": "030200",
+      "company_code": "00190321",
+      "year": 2023,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "KT",
+      "ticker": "030200",
+      "company_code": "00190321",
+      "year": 2024,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    },
+    {
+      "company_name": "KT",
+      "ticker": "030200",
+      "company_code": "00190321",
+      "year": 2025,
+      "fs_div": "CFS",
+      "metrics": [
+        "assets",
+        "equity",
+        "liabilities",
+        "net_income",
+        "operating_income",
+        "revenue"
+      ],
+      "rows": 6
+    }
+  ]
+}
